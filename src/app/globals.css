@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (matches ThemeProvider on <html class="dark">) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light — crisp white canvas, deep maroon signal */
+:root {
+  --background: #f6f1f2;
+  --foreground: #1c0b0f;
+  --surface: #ffffff;
+  --surface-muted: #f0e8ea;
+  --surface-elevated: #ffffff;
+  --border: #e4d0d4;
+  --border-strong: #c49aa3;
+  --muted: #7a5c63;
+  --accent: #7a1020;
+  --accent-hover: #5c0c18;
+  --accent-soft: rgba(122, 16, 32, 0.1);
+  --accent-foreground: #ffffff;
+  --danger: #b91c3c;
+  --success: #15803d;
+  --warning: #b45309;
+  --sidebar: #ffffff;
+  --sidebar-deep: #ffffff;
+  --sidebar-foreground: #7a1020;
+  --sidebar-muted: rgba(122, 16, 32, 0.55);
+  --sidebar-hover: rgba(122, 16, 32, 0.06);
+  --sidebar-active: #7a1020;
+  --sidebar-active-fg: #ffffff;
+  --sidebar-border: #e4d0d4;
+  --sidebar-logo-bg: #7a1020;
+  --sidebar-logo-fg: #ffffff;
+  --sidebar-active-shadow: 0 8px 20px rgba(122, 16, 32, 0.18);
+  --ring: rgba(122, 16, 32, 0.28);
+  --shadow: 0 1px 2px rgba(28, 11, 15, 0.04), 0 4px 12px rgba(28, 11, 15, 0.03);
+  --shadow-md: 0 4px 16px rgba(28, 11, 15, 0.06), 0 1px 3px rgba(28, 11, 15, 0.04);
+  --shadow-lg: 0 24px 64px rgba(28, 11, 15, 0.14), 0 8px 20px rgba(28, 11, 15, 0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --hero-glow: radial-gradient(120% 80% at 0% 0%, #fff 0%, #f7eef0 42%, #ead8dc 100%);
+  --mesh: radial-gradient(ellipse 80% 50% at 100% -10%, rgba(122, 16, 32, 0.07), transparent 55%),
+    radial-gradient(ellipse 60% 40% at -10% 80%, rgba(122, 16, 32, 0.05), transparent 50%);
+}
+
+html.dark {
+  --background: #0a0607;
+  --foreground: #f7f0f2;
+  --surface: #141012;
+  --surface-muted: #1c1518;
+  --surface-elevated: #1a1316;
+  --border: #2c2226;
+  --border-strong: #4a383e;
+  --muted: #a89297;
+  --accent: #e06b7a;
+  --accent-hover: #eb8793;
+  --accent-soft: rgba(224, 107, 122, 0.16);
+  --accent-foreground: #0a0607;
+  --danger: #fb7185;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --sidebar: #0e090b;
+  --sidebar-deep: #070405;
+  --sidebar-foreground: #f7f0f2;
+  --sidebar-muted: rgba(247, 240, 242, 0.5);
+  --sidebar-hover: rgba(247, 240, 242, 0.06);
+  --sidebar-active: #e06b7a;
+  --sidebar-active-fg: #0a0607;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-logo-bg: #ffffff;
+  --sidebar-logo-fg: #0e090b;
+  --sidebar-active-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --ring: rgba(224, 107, 122, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
+  --hero-glow: radial-gradient(100% 70% at 10% 0%, #1a1014 0%, #0a0607 55%, #0a0607 100%);
+  --mesh: radial-gradient(ellipse 70% 45% at 100% 0%, rgba(224, 107, 122, 0.08), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(224, 107, 122, 0.05), transparent 45%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-feature-settings: "ss01" on, "cv11" on;
+  letter-spacing: -0.011em;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    color: var(--foreground);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+  }
+}
+
+/* Soft ambient canvas behind app content */
+.app-canvas {
+  background-color: var(--background);
+  background-image: var(--mesh);
+  background-attachment: fixed;
+}
+
+.glass-topbar {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
