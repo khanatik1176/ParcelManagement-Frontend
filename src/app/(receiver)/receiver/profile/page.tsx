@@ -1,13 +1,22 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Lock, UserRound } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { Button, FormGrid, PageShell, Panel, TextField } from "@/components/ui/primitives";
+import {
+  ProfileHero,
+  ProfileSection,
+  ProfileTabs,
+  TabPanel,
+} from "@/components/account/ProfileStudio";
+import { Button, FormGrid, PageShell, TextField } from "@/components/ui/primitives";
 import { receiverService } from "@/services/receiver";
 
 export default function ReceiverProfilePage() {
   const qc = useQueryClient();
+  const [tab, setTab] = useState("personal");
   const profileQuery = useQuery({
     queryKey: ["receiver", "profile"],
     queryFn: () => receiverService.profile(),
@@ -37,17 +46,66 @@ export default function ReceiverProfilePage() {
     onSuccess: () => passwordForm.reset(),
   });
 
+  const data = profileQuery.data;
+  const fullName =
+    [data?.first_name, data?.last_name].filter(Boolean).join(" ") ||
+    data?.username ||
+    "Receiver";
+  const initials = (
+    (data?.first_name?.[0] || "") + (data?.last_name?.[0] || "") ||
+    data?.username?.slice(0, 2) ||
+    "R"
+  ).toUpperCase();
+
   return (
     <PageShell
       title="Profile"
       description="Keep your phone number accurate — parcels are matched to you by recipient phone."
     >
-      <div className="max-w-4xl space-y-4">
-        <Panel className="p-4">
-          <h2 className="mb-3 font-[family-name:var(--font-display)] text-base font-semibold">
-            Personal information
-          </h2>
+      <ProfileHero
+        initials={initials}
+        title={fullName}
+        subtitle="Receiver account"
+        badges={["Receiver", data?.username ? `@${data.username}` : ""].filter(Boolean)}
+        meta={[
+          { label: "Phone", value: data?.phone || "—" },
+          { label: "Email", value: data?.email || "—" },
+        ]}
+      />
+
+      <ProfileTabs
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "personal", label: "Personal", icon: UserRound },
+          { id: "security", label: "Security", icon: Lock },
+        ]}
+      />
+
+      <TabPanel active={tab} id="personal">
+        <ProfileSection
+          title="Personal information"
+          description="Your phone is the key to tracking and confirming deliveries."
+          icon={UserRound}
+          footer={
+            <>
+              <p className="text-xs text-[var(--muted)]">
+                {updateProfile.isSuccess
+                  ? "Profile updated."
+                  : "Use the same number merchants put on parcels."}
+              </p>
+              <Button
+                type="submit"
+                form="receiver-personal"
+                disabled={updateProfile.isPending}
+              >
+                {updateProfile.isPending ? "Saving…" : "Save profile"}
+              </Button>
+            </>
+          }
+        >
           <form
+            id="receiver-personal"
             className="space-y-3"
             onSubmit={profileForm.handleSubmit((v) => updateProfile.mutate(v))}
           >
@@ -57,17 +115,36 @@ export default function ReceiverProfilePage() {
               <TextField label="First name" {...profileForm.register("first_name")} />
               <TextField label="Last name" {...profileForm.register("last_name")} />
             </FormGrid>
-            <Button type="submit" disabled={updateProfile.isPending}>
-              {updateProfile.isPending ? "Saving…" : "Save profile"}
-            </Button>
           </form>
-        </Panel>
+        </ProfileSection>
+      </TabPanel>
 
-        <Panel className="p-4">
-          <h2 className="mb-3 font-[family-name:var(--font-display)] text-base font-semibold">
-            Change password
-          </h2>
+      <TabPanel active={tab} id="security">
+        <ProfileSection
+          title="Change password"
+          description="Secure your receiver account."
+          icon={Lock}
+          footer={
+            <>
+              <p className="text-xs text-[var(--muted)]">
+                {changePassword.isSuccess
+                  ? "Password updated."
+                  : changePassword.isError
+                    ? "Could not update password."
+                    : "Minimum 8 characters."}
+              </p>
+              <Button
+                type="submit"
+                form="receiver-password"
+                disabled={changePassword.isPending}
+              >
+                {changePassword.isPending ? "Updating…" : "Update password"}
+              </Button>
+            </>
+          }
+        >
           <form
+            id="receiver-password"
             className="space-y-3"
             onSubmit={passwordForm.handleSubmit((v) => changePassword.mutate(v))}
           >
@@ -83,12 +160,9 @@ export default function ReceiverProfilePage() {
                 {...passwordForm.register("new_password", { required: true, minLength: 8 })}
               />
             </FormGrid>
-            <Button type="submit" disabled={changePassword.isPending}>
-              {changePassword.isPending ? "Updating…" : "Update password"}
-            </Button>
           </form>
-        </Panel>
-      </div>
+        </ProfileSection>
+      </TabPanel>
     </PageShell>
   );
 }

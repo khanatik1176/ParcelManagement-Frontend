@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   Boxes,
@@ -10,7 +10,6 @@ import {
   ClipboardList,
   FileText,
   LayoutDashboard,
-  LogOut,
   MapPinned,
   Package,
   Settings,
@@ -30,9 +29,9 @@ import {
 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
+import { UserMenu } from "@/components/layout/UserMenu";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { PageTransition } from "@/components/ui/motion";
-import { useAuth } from "@/context/AuthContext";
 import { brand } from "@/lib/brand";
 
 export type ShellNavSection = {
@@ -75,17 +74,19 @@ export function AppShell({
   subtitle,
   nav,
   homeHref,
+  profileHref,
+  profileLabel,
   children,
 }: {
   title: string;
   subtitle?: string;
   nav: ShellNavSection[];
   homeHref: string;
+  profileHref?: string;
+  profileLabel?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, logout } = useAuth();
 
   const pageLabel =
     nav.flatMap((s) => s.items).find((i) =>
@@ -159,31 +160,12 @@ export function AppShell({
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden min-w-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 shadow-[var(--shadow)] sm:flex">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[10px] font-bold text-[var(--accent-foreground)]">
-                {(user?.username || "?").slice(0, 1).toUpperCase()}
-              </span>
-              <span className="min-w-0 pr-1">
-                <span className="block max-w-[8rem] truncate text-xs font-medium leading-tight">
-                  {user?.username}
-                </span>
-                <span className="block max-w-[8rem] truncate text-[10px] text-[var(--muted)] leading-tight">
-                  {subtitle || user?.role?.name}
-                </span>
-              </span>
-            </div>
             <ThemeToggle />
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                router.replace("/login");
-              }}
-              className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--foreground)] shadow-[var(--shadow)] transition hover:bg-[var(--surface-muted)]"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign out</span>
-            </button>
+            <UserMenu
+              subtitle={subtitle}
+              profileHref={profileHref}
+              profileLabel={profileLabel}
+            />
           </div>
         </header>
         <PageTransition>{children}</PageTransition>

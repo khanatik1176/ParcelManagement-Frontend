@@ -1,13 +1,22 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, Lock, UserRound } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { Button, FormGrid, PageShell, Panel, TextField } from "@/components/ui/primitives";
+import {
+  ProfileHero,
+  ProfileSection,
+  ProfileTabs,
+  TabPanel,
+} from "@/components/account/ProfileStudio";
+import { Button, FormGrid, PageShell, TextField } from "@/components/ui/primitives";
 import { customerService } from "@/services/customer";
 
 export default function CustomerProfilePage() {
   const qc = useQueryClient();
+  const [tab, setTab] = useState("personal");
   const profileQuery = useQuery({
     queryKey: ["customer", "profile"],
     queryFn: () => customerService.profile(),
@@ -51,14 +60,67 @@ export default function CustomerProfilePage() {
     onSuccess: () => passwordForm.reset(),
   });
 
+  const data = profileQuery.data;
+  const fullName =
+    [data?.first_name, data?.last_name].filter(Boolean).join(" ") ||
+    data?.username ||
+    "Merchant";
+  const initials = (
+    (data?.first_name?.[0] || "") + (data?.last_name?.[0] || "") ||
+    data?.username?.slice(0, 2) ||
+    "M"
+  ).toUpperCase();
+
   return (
-    <PageShell title="Profile" description="Manage your account, business, and security details.">
-      <div className="max-w-4xl space-y-4">
-        <Panel className="p-4">
-          <h2 className="mb-3 font-[family-name:var(--font-display)] text-base font-semibold">
-            Personal information
-          </h2>
+    <PageShell
+      title="Profile"
+      description="Shape your merchant identity, settlement details, and account security."
+    >
+      <ProfileHero
+        initials={initials}
+        title={fullName}
+        subtitle={data?.profile?.business_name || "Merchant account"}
+        badges={["Merchant", data?.username ? `@${data.username}` : ""].filter(Boolean)}
+        meta={[
+          { label: "Phone", value: data?.phone || "—" },
+          { label: "Email", value: data?.email || "—" },
+          { label: "Bank", value: data?.profile?.bank_name || "—" },
+          { label: "Pickup", value: data?.profile?.pickup_address?.slice(0, 28) || "—" },
+        ]}
+      />
+
+      <ProfileTabs
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "personal", label: "Personal", icon: UserRound },
+          { id: "business", label: "Business", icon: Building2 },
+          { id: "security", label: "Security", icon: Lock },
+        ]}
+      />
+
+      <TabPanel active={tab} id="personal">
+        <ProfileSection
+          title="Personal information"
+          description="How Corvora addresses you across bookings and support."
+          icon={UserRound}
+          footer={
+            <>
+              <p className="text-xs text-[var(--muted)]">
+                {updateProfile.isSuccess ? "Profile updated." : "Changes apply instantly."}
+              </p>
+              <Button
+                type="submit"
+                form="customer-personal"
+                disabled={updateProfile.isPending}
+              >
+                {updateProfile.isPending ? "Saving…" : "Save profile"}
+              </Button>
+            </>
+          }
+        >
           <form
+            id="customer-personal"
             className="space-y-3"
             onSubmit={profileForm.handleSubmit((v) => updateProfile.mutate(v))}
           >
@@ -68,17 +130,32 @@ export default function CustomerProfilePage() {
               <TextField label="First name" {...profileForm.register("first_name")} />
               <TextField label="Last name" {...profileForm.register("last_name")} />
             </FormGrid>
-            <Button type="submit" disabled={updateProfile.isPending}>
-              {updateProfile.isPending ? "Saving…" : "Save profile"}
-            </Button>
           </form>
-        </Panel>
+        </ProfileSection>
+      </TabPanel>
 
-        <Panel className="p-4">
-          <h2 className="mb-3 font-[family-name:var(--font-display)] text-base font-semibold">
-            Business information
-          </h2>
+      <TabPanel active={tab} id="business">
+        <ProfileSection
+          title="Business & settlements"
+          description="Pickup location and bank details for COD payouts."
+          icon={Building2}
+          footer={
+            <>
+              <p className="text-xs text-[var(--muted)]">
+                {updateBusiness.isSuccess ? "Business info saved." : "Used for merchant settlements."}
+              </p>
+              <Button
+                type="submit"
+                form="customer-business"
+                disabled={updateBusiness.isPending}
+              >
+                {updateBusiness.isPending ? "Saving…" : "Save business"}
+              </Button>
+            </>
+          }
+        >
           <form
+            id="customer-business"
             className="space-y-3"
             onSubmit={businessForm.handleSubmit((v) => updateBusiness.mutate(v))}
           >
@@ -88,17 +165,36 @@ export default function CustomerProfilePage() {
               <TextField label="Bank account" {...businessForm.register("bank_account")} />
               <TextField label="Pickup address" {...businessForm.register("pickup_address")} />
             </FormGrid>
-            <Button type="submit" disabled={updateBusiness.isPending}>
-              {updateBusiness.isPending ? "Saving…" : "Save business info"}
-            </Button>
           </form>
-        </Panel>
+        </ProfileSection>
+      </TabPanel>
 
-        <Panel className="p-4">
-          <h2 className="mb-3 font-[family-name:var(--font-display)] text-base font-semibold">
-            Change password
-          </h2>
+      <TabPanel active={tab} id="security">
+        <ProfileSection
+          title="Change password"
+          description="Use a strong password you do not reuse elsewhere."
+          icon={Lock}
+          footer={
+            <>
+              <p className="text-xs text-[var(--muted)]">
+                {changePassword.isSuccess
+                  ? "Password updated."
+                  : changePassword.isError
+                    ? "Could not update password."
+                    : "Minimum 8 characters."}
+              </p>
+              <Button
+                type="submit"
+                form="customer-password"
+                disabled={changePassword.isPending}
+              >
+                {changePassword.isPending ? "Updating…" : "Update password"}
+              </Button>
+            </>
+          }
+        >
           <form
+            id="customer-password"
             className="space-y-3"
             onSubmit={passwordForm.handleSubmit((v) => changePassword.mutate(v))}
           >
@@ -114,12 +210,9 @@ export default function CustomerProfilePage() {
                 {...passwordForm.register("new_password", { required: true, minLength: 8 })}
               />
             </FormGrid>
-            <Button type="submit" disabled={changePassword.isPending}>
-              {changePassword.isPending ? "Updating…" : "Update password"}
-            </Button>
           </form>
-        </Panel>
-      </div>
+        </ProfileSection>
+      </TabPanel>
     </PageShell>
   );
 }
