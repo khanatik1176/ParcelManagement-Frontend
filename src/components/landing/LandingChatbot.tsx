@@ -28,7 +28,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "How do merchants book parcels?",
-    a: "Sign in as a merchant (e.g. merchant.dhaka) from the login page, then create parcels from the merchant console.",
+    a: "Sign in as a merchant (e.g. merchant.dhaka) from the login page, then create parcels from your merchant account.",
   },
   {
     q: "Support phone?",

@@ -64,7 +64,7 @@ const testimonials = [
     name: "Nusrat Jahan",
     role: "Ops Lead · Chattogram",
     quote:
-      "Hub tools for Agrabad are clear — assignments and monitoring in one console.",
+      "Hub tools for Agrabad are clear — assignments and monitoring in one place.",
   },
   {
     name: "Riya Ahmed",
@@ -138,7 +138,7 @@ export default function HomePage() {
               className="font-[family-name:var(--font-display)] max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl"
             >
               {brand.name}
-              <span className="mt-2 block text-[#e06b7a]">parcel logistics OS</span>
+              <span className="mt-2 block text-[#e06b7a]">parcel management</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -147,7 +147,7 @@ export default function HomePage() {
               className="mt-5 max-w-lg text-base leading-relaxed text-white/75 md:text-lg"
             >
               Book, track, and settle COD deliveries across Dhaka, Chattogram, Sylhet and more —
-              one console for merchants, hubs, and riders.
+              one website for merchants, hubs, and riders.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -161,13 +161,6 @@ export default function HomePage() {
               >
                 Track a parcel
               </a>
-              <Link
-                href="/login"
-                className="inline-flex h-12 items-center gap-2 rounded-[var(--radius)] bg-white px-5 text-sm font-semibold text-[#5a0c18] transition hover:bg-white/90"
-              >
-                Open console
-                <ArrowRight className="h-4 w-4" />
-              </Link>
             </motion.div>
             <motion.div
               initial={{ opacity: 0 }}
@@ -176,7 +169,7 @@ export default function HomePage() {
               className="mt-6 flex flex-wrap gap-4 text-sm text-white/70"
             >
               <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#e06b7a]" /> Secure JWT access
+                <ShieldCheck className="h-4 w-4 text-[#e06b7a]" /> Secure sign-in
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-[#e06b7a]" /> Same-day metro lanes
@@ -219,16 +212,17 @@ export default function HomePage() {
       </SectionReveal>
 
       {/* Track */}
-      <SectionReveal as="section" id="track" className={`${padX} ${padY}`}>
-        <div className="mb-6 max-w-2xl">
+      <SectionReveal as="section" id="track" className={`relative overflow-hidden ${padX} ${padY}`}>
+        <div className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(ellipse_60%_50%_at_80%_20%,color-mix(in_srgb,var(--accent)_12%,transparent),transparent_60%),radial-gradient(ellipse_40%_40%_at_10%_80%,color-mix(in_srgb,var(--accent)_8%,transparent),transparent_55%)]" />
+        <div className="mb-8 max-w-2xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
             Live tracking
           </p>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--foreground)] md:text-4xl">
-            Track any Corvora parcel
+            Watch your parcel in motion
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] md:text-base">
-            Enter a tracking number to follow hub scans and delivery status across Bangladesh.
+            Real-time hub scans from Dhaka to Chattogram — follow every handoff on the Corvora network.
           </p>
         </div>
         <ParcelTracker />
@@ -348,7 +342,7 @@ export default function HomePage() {
       <SectionReveal as="section" className={`${padX} ${padY}`}>
         <div className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(135deg,var(--accent)_0%,#3d0810_100%)] px-6 py-10 text-white shadow-[var(--shadow-lg)] md:px-10 md:py-12">
           <h2 className="font-[family-name:var(--font-display)] max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
-            Ready to run logistics the Corvora way?
+            Ready to manage parcels the Corvora way?
           </h2>
           <p className="mt-3 max-w-lg text-sm text-white/80 md:text-base">
             Sign in with a demo account or talk to our Dhaka team about merchant onboarding.
@@ -358,7 +352,7 @@ export default function HomePage() {
               href="/login"
               className="inline-flex h-12 items-center gap-2 rounded-[var(--radius)] bg-white px-5 text-sm font-semibold text-[#5a0c18]"
             >
-              Sign in to console
+              Sign in to manage
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
@@ -397,7 +391,7 @@ export default function HomePage() {
               </li>
               <li>
                 <Link href="/login" className="hover:text-[var(--accent)]">
-                  Operations console
+                  Sign in
                 </Link>
               </li>
             </ul>

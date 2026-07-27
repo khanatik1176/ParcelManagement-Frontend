@@ -2,18 +2,26 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Calculator, MapPin, Package, Weight } from "lucide-react";
+import { Calculator, MapPin, Package, RotateCcw, Weight } from "lucide-react";
 
 import { Button } from "@/components/ui/primitives";
 import { bdAreas } from "@/lib/demo-accounts";
 import { publicService } from "@/services/public";
 
+const defaults = {
+  weight: "1",
+  distance: "8",
+  area: "Gulshan",
+  cod: "500",
+  express: false,
+} as const;
+
 export function FareEstimator() {
-  const [weight, setWeight] = useState("1");
-  const [distance, setDistance] = useState("8");
-  const [area, setArea] = useState("Gulshan");
-  const [cod, setCod] = useState("500");
-  const [express, setExpress] = useState(false);
+  const [weight, setWeight] = useState(defaults.weight);
+  const [distance, setDistance] = useState(defaults.distance);
+  const [area, setArea] = useState(defaults.area);
+  const [cod, setCod] = useState(defaults.cod);
+  const [express, setExpress] = useState(defaults.express);
 
   const quote = useMutation({
     mutationFn: () =>
@@ -25,6 +33,15 @@ export function FareEstimator() {
         express,
       }),
   });
+
+  function reset() {
+    setWeight(defaults.weight);
+    setDistance(defaults.distance);
+    setArea(defaults.area);
+    setCod(defaults.cod);
+    setExpress(defaults.express);
+    quote.reset();
+  }
 
   return (
     <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--foreground)] shadow-[var(--shadow-lg)] backdrop-blur-xl dark:border-white/15 dark:bg-[rgba(20,16,18,0.92)]">
@@ -106,15 +123,29 @@ export function FareEstimator() {
         Express delivery
       </label>
 
-      <Button
-        type="button"
-        className="mt-4 w-full"
-        size="lg"
-        disabled={quote.isPending}
-        onClick={() => quote.mutate()}
-      >
-        {quote.isPending ? "Calculating…" : "Estimate fare"}
-      </Button>
+      <div className="mt-4 flex gap-2">
+        <Button
+          type="button"
+          className="flex-1"
+          size="lg"
+          disabled={quote.isPending}
+          onClick={() => quote.mutate()}
+        >
+          {quote.isPending ? "Calculating…" : "Estimate fare"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="lg"
+          className="shrink-0 gap-1.5"
+          disabled={quote.isPending}
+          onClick={reset}
+          aria-label="Reset fare estimate"
+        >
+          <RotateCcw className="h-4 w-4" />
+          Reset
+        </Button>
+      </div>
 
       {quote.isError ? (
         <p className="mt-3 text-sm text-[var(--danger)]">Unable to estimate. Is the API running?</p>
